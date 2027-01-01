@@ -49,24 +49,19 @@ Rally 既支持把不同工具（Claude Code、Codex、Antigravity）混搭组�
 
 ## 2 分钟本机试用
 
-启动本地服务器（写成 IP 的本机回环地址如 `127.0.0.1` 不需要加入白名单）：
+在单独的终端中启动本地服务器（写成 IP 的本机回环地址如 `127.0.0.1` 不需要加入白名单）：
 
 ```sh
 RALLY_KEY=local-dev-key rally serve --listen 127.0.0.1:8080 --data ./rally.db
 ```
 
-把开轮口令写入本机配置（只有本人可读）：
+在将所在的终端（终端 1）中，为试用口令创建独立的临时 HOME，再开一轮。不会修改已有的 `~/.config/rally/keys` 或服务器配置；临时 HOME 仅对本次 `rally open` 生效：
 
 ```sh
-mkdir -p ~/.config/rally
-printf 'http://127.0.0.1:8080 local-dev-key\n' > ~/.config/rally/keys
-chmod 600 ~/.config/rally/keys
-```
-
-终端 1 开一轮（将）：
-
-```sh
-rally open --server http://127.0.0.1:8080 --name lead
+demo_home="$(mktemp -d "${TMPDIR:-/tmp}/rally-demo.XXXXXX")" &&
+  mkdir -p "$demo_home/.config/rally" &&
+  (umask 077; printf 'http://127.0.0.1:8080 local-dev-key\n' > "$demo_home/.config/rally/keys") &&
+  HOME="$demo_home" rally open --server http://127.0.0.1:8080 --name lead
 # 会输出 Link: http://127.0.0.1:8080/rounds/<id>
 # 会输出 Credential: <lead-cred>
 ```
