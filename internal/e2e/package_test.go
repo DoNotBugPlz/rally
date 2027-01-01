@@ -113,7 +113,7 @@ func TestManifestsMatchVersionAndBuildReleaseScript(t *testing.T) {
 	if out, err := chk.CombinedOutput(); err != nil {
 		t.Fatalf("checksum verification failed: %v\n%s", err, out)
 	}
-	r := runCmdIn(t, filepath.Join(dist, "rally-darwin-arm64"), t.TempDir(), "version")
+	r := runCmdIn(t, filepath.Join(dist, "rally-"+hostTarget(t)), t.TempDir(), "version")
 	if r.Code != 0 || strings.TrimSpace(r.Out) != "rally "+version {
 		t.Fatalf("expected rally %s, got:\n%s", version, r)
 	}
