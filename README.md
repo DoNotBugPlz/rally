@@ -49,24 +49,19 @@ Rally works equally well for mixing different tools (Claude Code, Codex, Antigra
 
 ## Quick Start (2 Minutes, Local)
 
-Start a local server (numeric loopback IPs like `127.0.0.1` do not require allowlist entries):
+Start a local server in a separate terminal (numeric loopback IPs like `127.0.0.1` do not require allowlist entries):
 
 ```sh
 RALLY_KEY=local-dev-key rally serve --listen 127.0.0.1:8080 --data ./rally.db
 ```
 
-Configure the local opening key so `rally open` can read it:
+In the lead terminal (Terminal 1), create an isolated temporary home for the demo key and open a round. This does not change any existing `~/.config/rally/keys` or server configuration. The temporary `HOME` applies only to `rally open`:
 
 ```sh
-mkdir -p ~/.config/rally
-printf 'http://127.0.0.1:8080 local-dev-key\n' > ~/.config/rally/keys
-chmod 600 ~/.config/rally/keys
-```
-
-Open a round as the lead (Terminal 1):
-
-```sh
-rally open --server http://127.0.0.1:8080 --name lead
+demo_home="$(mktemp -d "${TMPDIR:-/tmp}/rally-demo.XXXXXX")" &&
+  mkdir -p "$demo_home/.config/rally" &&
+  (umask 077; printf 'http://127.0.0.1:8080 local-dev-key\n' > "$demo_home/.config/rally/keys") &&
+  HOME="$demo_home" rally open --server http://127.0.0.1:8080 --name lead
 # prints Link: http://127.0.0.1:8080/rounds/<id>
 # prints Credential: <lead-cred>
 ```
