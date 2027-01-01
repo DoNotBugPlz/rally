@@ -1,0 +1,8 @@
+# Build context allowlist: only Go module and source files enter the image build.
+*
+!go.mod
+!go.sum
+!cmd/
+!cmd/**
+!internal/
+!internal/**

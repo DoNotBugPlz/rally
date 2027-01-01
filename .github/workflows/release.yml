@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify tag matches VERSION and plugin manifests
+        run: |
+          version=$(tr -d ' \n\r\t' < VERSION)
+          expected="v${version}"
+          if [ "${GITHUB_REF_NAME}" != "${expected}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match VERSION (${expected})" >&2
+            exit 1
+          fi
+          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json .antigravity-plugin/plugin.json; do
+            actual=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$f")
+            if [ "$actual" != "$version" ]; then
+              echo "$f has version $actual, expected $version" >&2
+              exit 1
+            fi
+          done
+      - name: Run tests
+        run: go test -count=1 ./...
+      - name: Build release artifacts
+        run: sh scripts/build-release.sh dist
+      - name: Verify checksums
+        run: (cd dist && sha256sum -c checksums.txt)
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
+          files: |
+            dist/rally-darwin-arm64
+            dist/rally-darwin-amd64
+            dist/rally-linux-amd64
+            dist/rally-linux-arm64
+            dist/checksums.txt
+            dist/THIRD_PARTY_LICENSES.txt
+            dist/LICENSE

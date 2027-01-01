@@ -1,0 +1,26 @@
+#!/bin/sh
+# Thin plugin shim for Rally. Never touches the network.
+# Runs the human-installed binary at ~/.local/bin/rally, or prints setup instructions.
+set -e
+
+target="${HOME}/.local/bin/rally"
+self_dir=$(cd "$(dirname "$0")" && pwd -P)
+self="${self_dir}/$(basename "$0")"
+if [ -d "${HOME}/.local/bin" ]; then
+  target_dir=$(cd "${HOME}/.local/bin" && pwd -P)
+  target="${target_dir}/rally"
+fi
+
+if [ "${self}" != "${target}" ] && [ -x "${target}" ]; then
+  exec "${target}" "$@"
+fi
+
+cat >&2 <<'EOF'
+rally: local binary not found at ~/.local/bin/rally.
+This shim never downloads executables at runtime.
+Install or upgrade Rally manually from a terminal:
+  sh scripts/setup-machine.sh --server http://<your-server>
+Or download a verified binary from:
+  https://github.com/DoNotBugPlz/rally/releases
+EOF
+exit 1

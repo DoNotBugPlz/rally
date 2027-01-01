@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify version consistency
+        run: |
+          version=$(tr -d ' \n\r\t' < VERSION)
+          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json .antigravity-plugin/plugin.json; do
+            actual=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$f")
+            if [ "$actual" != "$version" ]; then
+              echo "$f has version $actual, expected $version" >&2
+              exit 1
+            fi
+          done
+      - name: Run tests
+        run: go test -count=1 ./...
+      - name: Build release artifacts
+        run: sh scripts/build-release.sh dist
+      - name: Verify checksums
+        run: (cd dist && sha256sum -c checksums.txt)

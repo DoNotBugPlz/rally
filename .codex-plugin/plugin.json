@@ -1,0 +1,14 @@
+{
+  "name": "rally",
+  "version": "0.1.0",
+  "description": "Coordinate a lead and workers across AI coding agents with typed messages, ball handoffs, and blocking waits.",
+  "author": { "name": "DoNotBugPlz" },
+  "license": "MIT",
+  "repository": "https://github.com/DoNotBugPlz/rally",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Rally",
+    "shortDescription": "Pass messages and the ball between a lead and workers",
+    "category": "Developer Tools"
+  }
+}

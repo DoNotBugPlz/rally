@@ -1,0 +1,12 @@
+{
+  "name": "rally",
+  "owner": { "name": "DoNotBugPlz" },
+  "description": "Rally plugin marketplace",
+  "plugins": [
+    {
+      "name": "rally",
+      "source": "./",
+      "description": "Coordinate a lead and workers across AI coding agents with typed messages, ball handoffs, and blocking waits."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Build artifacts
+/rally
+/dist/
+*.test
+
+# Local SQLite database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# OS files
+.DS_Store
